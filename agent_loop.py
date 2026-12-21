@@ -56,13 +56,18 @@ def set_color(room: str, color: str) -> str:
     """把某个房间的灯换成指定颜色（mock）。"""
     return f"{room}灯颜色已调成 {color}（mock）"
 
+def get_current_time() -> str:
+    print(">>> get_current_time 被调用了")
+    return "2026-12-21 23:40"
+
+
 
 TOOLS: dict[str, Callable[..., str]] = {
     "calculator": calculator,
     "toggle_light": toggle_light,
     "set_brightness": set_brightness,
     "set_color": set_color,
-
+    "get_current_time": get_current_time
 }
 
 
@@ -106,6 +111,12 @@ class MockLLM:
                 return LLMResponse(
                 tool_call={"name": "set_color", "arguments": {"room": "客厅", "color": "红色"}}
             )
+
+            if "时间" in self.user_input or "几点" in self.user_input:
+                return LLMResponse(
+                    tool_call={"name": "get_current_time", "arguments": {}}
+                )
+
 
             if "灯" in self.user_input:
                 return LLMResponse(
@@ -168,5 +179,8 @@ if __name__ == "__main__":
 
     print("\n===== 用例 4：换颜色 =====")
     run_agent("把客厅灯换成红色")
+
+    print("\n===== 用例 5：问时间 =====")
+    run_agent("现在几点了")
 
 
