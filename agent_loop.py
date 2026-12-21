@@ -45,18 +45,24 @@ def calculator(expression: str) -> str:
 
 def toggle_light(room: str) -> str:
     """打开 / 关闭某个房间的灯（mock：只返回一句模拟话，不接真设备）。"""
-    return f"{room}灯已打开（mock）"
+    return f"{room}灯已经开了（模拟）"
 
-
+                                                      
 def set_brightness(room: str, level: int) -> str:
     """把某个房间的灯调到指定亮度（mock）。"""
     return f"{room}灯亮度已调到 {level}%（mock）"
+
+def set_color(room: str, color: str) -> str:
+    """把某个房间的灯换成指定颜色（mock）。"""
+    return f"{room}灯颜色已调成 {color}（mock）"
 
 
 TOOLS: dict[str, Callable[..., str]] = {
     "calculator": calculator,
     "toggle_light": toggle_light,
     "set_brightness": set_brightness,
+    "set_color": set_color,
+
 }
 
 
@@ -95,6 +101,12 @@ class MockLLM:
                         "arguments": {"room": "客厅", "level": level},
                     }
                 )
+            
+            if "颜色" in self.user_input or "换成" in self.user_input:
+                return LLMResponse(
+                tool_call={"name": "set_color", "arguments": {"room": "客厅", "color": "红色"}}
+            )
+
             if "灯" in self.user_input:
                 return LLMResponse(
                     tool_call={"name": "toggle_light", "arguments": {"room": "客厅"}}
@@ -153,4 +165,8 @@ if __name__ == "__main__":
     run_agent("把客厅灯调到 50%")
     print("\n===== 用例 3：算术（旧用例，确认没被改坏）=====")
     run_agent("帮我算一下 (3 + 5) * 12 等于多少")
+
+    print("\n===== 用例 4：换颜色 =====")
+    run_agent("把客厅灯换成红色")
+
 
