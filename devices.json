@@ -1,0 +1,36 @@
+{
+  "空压机-01": {
+    "location": "一车间",
+    "type": "compressor",
+    "status": "online",
+    "temperature": 78.5,
+    "vib_rms_x": 4.6,
+    "vib_rms_y": 1.2,
+    "vib_rms_z": 0.9,
+    "vib_peak": 6.3,
+    "current_ma": 32100.0
+  },
+  "数控机床-01": {
+    "location":"二车间",
+    "type":"cnc",
+    "status":"online",
+    "temperature":41.3,
+    "vib_rms_x":0.6,
+    "vib_rms_y":2.1,
+    "vib_rms_z":1.2,
+    "vib_peak":4.1,
+    "current_ma":32100.0
+
+  },
+  "传送带-01": {
+    "location": "三车间",
+    "type": "conveyor",
+    "status": "offline",
+    "temperature": null,
+    "vib_rms_x": null,
+    "vib_rms_y": null,
+    "vib_rms_z": null,
+    "vib_peak": null,
+    "current_ma": null
+  }
+}
