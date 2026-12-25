@@ -27,6 +27,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from typing import Callable
+from prompts import SYSTEM_PROMPT
 
 
 # ----------------------------------------------------------------------
@@ -43,11 +44,17 @@ def calculator(expression: str) -> str:
         return f"计算出错：{exc}"
 
 
+
+
+LIGHTS = {"客厅": False}   # ← 我加的①：记住每盏灯开没开
+
+
 def toggle_light(room: str) -> str:
     """打开 / 关闭某个房间的灯（mock：只返回一句模拟话，不接真设备）。"""
-    return f"{room}灯已经开了（模拟）"
+    LIGHTS[room] = not LIGHTS[room]   # ← 我加的②：翻转，开变关、关变开
+    return f"{room}灯已经{'开了' if LIGHTS[room] else '关了'}（模拟）"   # ← 我加的③：按状态说话
 
-                                                      
+
 def set_brightness(room: str, level: int) -> str:
     """把某个房间的灯调到指定亮度（mock）。"""
     return f"{room}灯亮度已调到 {level}%（mock）"
@@ -145,10 +152,19 @@ class AgentState:
 def run_agent(user_input: str) -> str:
     """Agent 循环的最小实现，所有框架的骨架都长这样。"""
     llm = MockLLM(user_input)
-    state = AgentState(messages=[{"role": "user", "content": user_input}])
+
+    state = AgentState(messages=[
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_input},
+    ])
 
     for step in range(1, state.max_steps + 1):
         print(f"\n--- 第 {step} 轮 ---")
+        print("  [messages]")
+        for m in state.messages:
+            text = m["content"].replace("\n", " ")[:45]
+            print(f"    [{m['role']}] {text}")
+
         response = llm.respond(state.messages)
         if response.final_answer is not None:
             # 分支 A：LLM 认为信息足够，结束循环
@@ -172,15 +188,17 @@ def run_agent(user_input: str) -> str:
 if __name__ == "__main__":
     print("===== 用例 1：开灯 =====")
     run_agent("打开客厅的灯")
-    print("\n===== 用例 2：调亮度 =====")
-    run_agent("把客厅灯调到 50%")
-    print("\n===== 用例 3：算术（旧用例，确认没被改坏）=====")
-    run_agent("帮我算一下 (3 + 5) * 12 等于多少")
-
-    print("\n===== 用例 4：换颜色 =====")
-    run_agent("把客厅灯换成红色")
-
-    print("\n===== 用例 5：问时间 =====")
-    run_agent("现在几点了")
+    run_agent("打开客厅的灯")   # ← 我加的④：同一进程连开两次，看状态会不会变
+    # 用例 2~5 先注释掉，只看用例 1（想恢复就删掉行首的 #）
+    # print("\n===== 用例 2：调亮度 =====")
+    # run_agent("把客厅灯调到 50%")
+    # print("\n===== 用例 3：算术（旧用例，确认没被改坏）=====")
+    # run_agent("帮我算一下 (3 + 5) * 12 等于多少")
+    #
+    # print("\n===== 用例 4：换颜色 =====")
+    # run_agent("把客厅灯换成红色")
+    #
+    # print("\n===== 用例 5：问时间 =====")
+    # run_agent("现在几点了")
 
 
