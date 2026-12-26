@@ -73,6 +73,8 @@ def read_device(device_id: str) -> str:
     if device_id not in d:
         return "没有这台设备：" + device_id
     dev = d[device_id]
+    if dev["temperature"] is None:          # ← 补2：读数为空（如传送带离线）
+        return f"{device_id}：离线，读数缺失"
     return f"{device_id}：温度 {dev['temperature']}℃"
     
 
@@ -130,6 +132,16 @@ class MockLLM:
             if "时间" in self.user_input or "几点" in self.user_input:
                 return LLMResponse(
                     tool_call={"name": "get_current_time", "arguments": {}}
+                )
+
+            if "状态" in self.user_input or "设备" in self.user_input:   # ← 补1：让模型认得"设备/状态"
+                name = "空压机-01"
+                if "传送带" in self.user_input:
+                    name = "传送带-01"
+                elif "数控" in self.user_input:
+                    name = "数控机床-01"
+                return LLMResponse(
+                    tool_call={"name": "read_device", "arguments": {"device_id": name}}
                 )
 
 
@@ -197,6 +209,10 @@ if __name__ == "__main__":
     print("===== 用例 1：开灯 =====")
     run_agent("打开客厅的灯")
     run_agent("打开客厅的灯")   # ← 我加的④：同一进程连开两次，看状态会不会变
+
+    print("\n===== 用例 6：问设备状态 =====")
+    run_agent("传送带-01 现在什么状态")
+
     # 用例 2~5 先注释掉，只看用例 1（想恢复就删掉行首的 #）
     # print("\n===== 用例 2：调亮度 =====")
     # run_agent("把客厅灯调到 50%")
