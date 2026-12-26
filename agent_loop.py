@@ -75,8 +75,8 @@ def read_device(device_id: str) -> str:
     dev = d[device_id]
     if dev["temperature"] is None:          # ← 补2：读数为空（如传送带离线）
         return f"{device_id}：离线，读数缺失"
-    return f"{device_id}：温度 {dev['temperature']}℃"
-    
+    return f"{device_id}：温度 {dev['temperature']}℃，振动 {dev['vib_rms_x']} mm/s"
+
 
 TOOLS: dict[str, Callable[..., str]] = {
     "calculator": calculator,
@@ -206,12 +206,19 @@ def run_agent(user_input: str) -> str:
 
 
 if __name__ == "__main__":
-    print("===== 用例 1：开灯 =====")
-    run_agent("打开客厅的灯")
-    run_agent("打开客厅的灯")   # ← 我加的④：同一进程连开两次，看状态会不会变
+    #print("===== 用例 1：开灯 =====")
+    #run_agent("打开客厅的灯")
+    #run_agent("打开客厅的灯")   # ← 我加的④：同一进程连开两次，看状态会不会变
 
-    print("\n===== 用例 6：问设备状态 =====")
+    print("\n===== 用例 6：空压机（在线，有读数）=====")
+    run_agent("空压机-01 现在什么状态")
+
+    print("\n===== 用例 7：数控机床（在线，有读数）=====")
+    run_agent("数控机床-01 现在什么状态")
+
+    print("\n===== 用例 8：传送带（离线，读数为空）=====")
     run_agent("传送带-01 现在什么状态")
+
 
     # 用例 2~5 先注释掉，只看用例 1（想恢复就删掉行首的 #）
     # print("\n===== 用例 2：调亮度 =====")
