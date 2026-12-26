@@ -67,14 +67,22 @@ def get_current_time() -> str:
     print(">>> get_current_time 被调用了")
     return "2026-12-21 23:40"
 
-
+def read_device(device_id: str) -> str:
+    with open('devices.json', encoding='utf-8') as f:
+        d = json.load(f)
+    if device_id not in d:
+        return "没有这台设备：" + device_id
+    dev = d[device_id]
+    return f"{device_id}：温度 {dev['temperature']}℃"
+    
 
 TOOLS: dict[str, Callable[..., str]] = {
     "calculator": calculator,
     "toggle_light": toggle_light,
     "set_brightness": set_brightness,
     "set_color": set_color,
-    "get_current_time": get_current_time
+    "get_current_time": get_current_time,
+    "read_device": read_device
 }
 
 
