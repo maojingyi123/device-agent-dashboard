@@ -67,15 +67,17 @@ def get_current_time() -> str:
     print(">>> get_current_time 被调用了")
     return "2026-12-21 23:40"
 
-def read_device(device_id: str) -> str:
+def read_device(device_id:str)->str:
     with open('devices.json', encoding='utf-8') as f:
         d = json.load(f)
     if device_id not in d:
         return "没有这台设备：" + device_id
+        
     dev = d[device_id]
-    if dev["temperature"] is None:          # ← 补2：读数为空（如传送带离线）
+    if dev["temperature"] is None:
         return f"{device_id}：离线，读数缺失"
     return f"{device_id}：温度 {dev['temperature']}℃，振动 {dev['vib_rms_x']} mm/s"
+
 
 
 TOOLS: dict[str, Callable[..., str]] = {
