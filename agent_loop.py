@@ -28,66 +28,14 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 from prompts import SYSTEM_PROMPT
+from tools import TOOLS
 
 
 # ----------------------------------------------------------------------
 # 1. 工具定义：Agent 的「手」
+#     已搬到 tools.py（Day 8）：函数 + 登记表都在那边，
+#     这里只 from tools import TOOLS 拿过来用。
 # ----------------------------------------------------------------------
-def calculator(expression: str) -> str:
-    """计算一个只含数字与 + - * / ( ) 的算术表达式。"""
-    allowed = set("0123456789+-*/.() ")
-    if not set(expression) <= allowed:
-        return f"错误：表达式含有非法字符 -> {expression!r}"
-    try:
-        return str(eval(expression, {"__builtins__": {}}, {}))  # noqa: S307
-    except Exception as exc:  # 出错不可怕，返回错误信息让 LLM 自我修正
-        return f"计算出错：{exc}"
-
-
-
-
-LIGHTS = {"客厅": False}   # ← 我加的①：记住每盏灯开没开
-
-
-def toggle_light(room: str) -> str:
-    """打开 / 关闭某个房间的灯（mock：只返回一句模拟话，不接真设备）。"""
-    LIGHTS[room] = not LIGHTS[room]   # ← 我加的②：翻转，开变关、关变开
-    return f"{room}灯已经{'开了' if LIGHTS[room] else '关了'}（模拟）"   # ← 我加的③：按状态说话
-
-
-def set_brightness(room: str, level: int) -> str:
-    """把某个房间的灯调到指定亮度（mock）。"""
-    return f"{room}灯亮度已调到 {level}%（mock）"
-
-def set_color(room: str, color: str) -> str:
-    """把某个房间的灯换成指定颜色（mock）。"""
-    return f"{room}灯颜色已调成 {color}（mock）"
-
-def get_current_time() -> str:
-    print(">>> get_current_time 被调用了")
-    return "2026-12-21 23:40"
-
-def read_device(device_id:str)->str:
-    with open('devices.json', encoding='utf-8') as f:
-        d = json.load(f)
-    if device_id not in d:
-        return "没有这台设备：" + device_id
-        
-    dev = d[device_id]
-    if dev["temperature"] is None:
-        return f"{device_id}：离线，读数缺失"
-    return f"{device_id}：温度 {dev['temperature']}℃，振动 {dev['vib_rms_x']} mm/s"
-
-
-
-TOOLS: dict[str, Callable[..., str]] = {
-    "calculator": calculator,
-    "toggle_light": toggle_light,
-    "set_brightness": set_brightness,
-    "set_color": set_color,
-    "get_current_time": get_current_time,
-    "read_device": read_device
-}
 
 
 # ----------------------------------------------------------------------
@@ -196,7 +144,8 @@ def run_agent(user_input: str) -> str:
         # 分支 B：LLM 要求调用工具
         call = response.tool_call
         print(f"[LLM 决策] 调用工具 {call['name']}，参数 {json.dumps(call['arguments'], ensure_ascii=False)}")
-        tool_fn = TOOLS.get(call["name"])
+        spec = TOOLS.get(call["name"])          # ← Day 8：现在拿到的是「登记条目」
+        tool_fn = spec["func"] if spec else None  # ← 函数本体藏在条目里的 func
         result = tool_fn(**call["arguments"]) if tool_fn else "错误：工具不存在"
         print(f"[工具结果] {result}")
 
