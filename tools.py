@@ -40,7 +40,13 @@ def read_device(device_id : str) -> str:
     with open('devices.json', encoding='utf-8') as f:
         d = json.load(f)
     if device_id not in d:
-        return "没有这台设备：" + device_id
+        return {
+        "ok": False,
+        "error_code": "unknown_device",
+        "message": f"未知设备：{device_id}",
+        "available_devices": list(d.keys()),
+    }
+
     dev = d[device_id]
     if dev["temperature"] is None:
         return f"{device_id}：离线，读数缺失"

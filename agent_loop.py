@@ -151,7 +151,12 @@ def run_agent(user_input: str) -> str:
 
         # 关键一步：把工具结果追加到消息历史，作为下一轮 LLM 决策的输入
         state.messages.append({"role": "assistant", "content": json.dumps(call, ensure_ascii=False)})
-        state.messages.append({"role": "tool", "content": result})
+        tool_content = (
+            json.dumps(result, ensure_ascii=False)
+            if isinstance(result, dict)
+            else result
+        )
+        state.messages.append({"role": "tool", "content": tool_content})
 
     return "达到最大步数，强制终止。"
 
